@@ -28,14 +28,14 @@
       "authors": [
         "mantikafasi"
       ],
-      "versionCode": 2,
-      "versionName": "1.1",
+      "versionCode": 3,
+      "versionName": "1.2",
       "pluginApiMinimum": 2,
       "signerSha256": "8a4700ed09b8bea5606a6bf87dfa409f5b963006a226b557e385857a21f31315",
       "sourceUrl": "https://github.com/microcord/plugins/tree/main/messagelogger",
-      "apkUrl": "https://cdn.jsdelivr.net/gh/microcord/plugins@0ab28d2775b5cc168670b35c4544d137f3942ed7/messagelogger.apk",
-      "sha256": "3376a37e8f5aefec39a5fab1be6a9c854be1abd77926ddc226fbcb94abbf9068",
-      "size": 659966
+      "apkUrl": "https://cdn.jsdelivr.net/gh/microcord/plugins@9fc58460b0cd18ad515670f87e55f26f9c517d4e/messagelogger.apk",
+      "sha256": "268dc7ffc0eb2414eb11d6b1ceffb21b13fd7941f6b8ff10734099601b0a8ad7",
+      "size": 660066
     },
     {
       "id": "dev.mantikafasi.manticord.reviewdb",
