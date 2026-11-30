@@ -52,6 +52,7 @@ class MessageLoggerPlugin : ManticordPlugin {
         toggle(LOG_EDITS, "Log edits", "Show what edited messages said before", default = true)
         toggle(IGNORE_MUTED, "Ignore muted servers and channels", default = true)
         toggle(IGNORE_BOTS, "Ignore bots", default = false)
+        toggle(IGNORE_SELF, "Ignore your own messages", default = false)
         section("Logs")
         action("clear_logs", "Clear logs", "Forget every logged edit and remove kept deleted messages") {
             scope.dialogs.confirm("Clear logs?", "Kept deleted messages leave the chat.", "Clear") {
@@ -146,6 +147,7 @@ class MessageLoggerPlugin : ManticordPlugin {
 
     private fun isLogged(message: Message): Boolean {
         if (scope.settings.getBoolean(IGNORE_BOTS, false) && message.author?.bot == true) return false
+        if (scope.settings.getBoolean(IGNORE_SELF, false) && message.author?.id == StoreStream.getUsers().getMe().id) return false
         if (message.channelId in ids(IGNORED_CHANNELS)) return false
         val channel = StoreStream.getChannels().getChannel(message.channelId) ?: return true
         if (channel.guildId in ids(IGNORED_GUILDS)) return false
@@ -191,6 +193,7 @@ class MessageLoggerPlugin : ManticordPlugin {
         const val LOG_EDITS = "log_edits"
         const val IGNORE_MUTED = "ignore_muted"
         const val IGNORE_BOTS = "ignore_bots"
+        const val IGNORE_SELF = "ignore_self"
         const val IGNORED_GUILDS = "ignored_guilds"
         const val IGNORED_CHANNELS = "ignored_channels"
         const val DELETED_COLOR = 0xFFF04747.toInt()
