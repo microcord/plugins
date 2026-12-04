@@ -10,6 +10,7 @@ import android.text.style.RelativeSizeSpan
 import com.discord.R
 import com.discord.stores.StoreStream
 import com.discord.utilities.color.ColorCompat
+import com.discord.widgets.chat.list.entries.ForwardedMessageEntry
 import dev.mantikafasi.manticord.plugins.api.ManticordPlugin
 import dev.mantikafasi.manticord.plugins.api.PluginContextMenuContext
 import dev.mantikafasi.manticord.plugins.api.PluginContextMenuSurface
@@ -33,7 +34,7 @@ import rx.schedulers.Schedulers
 class TranslatePlugin : ManticordPlugin {
     private lateinit var scope: PluginScope
 
-    private class Translation(val source: String, val text: String, val from: String, val to: String) {
+    private class Translation(val source: String, val text: String, val from: String, val to: String, val forwarded: Boolean) {
         @Volatile var showingOriginal = false
     }
 
@@ -71,7 +72,9 @@ class TranslatePlugin : ManticordPlugin {
         ui.registerMessageDecorator(pluginMessageDecorator("translated", decorate = { views, message ->
             val translation = synchronized(translations) { translations[message.messageId] }
             // An edit invalidates the translation; the next menu tap translates the new text.
-            if (translation != null && !translation.showingOriginal && translation.source == message.content) {
+            val forwarded = views.content.id == R.id.forwarded_message_content
+            if (translation != null && !translation.showingOriginal && translation.forwarded == forwarded &&
+                translation.source == message.content) {
                 val text = SpannableStringBuilder(translation.text)
                 val start = text.length
                 text.append("  (translated: ${translation.from} → ${translation.to})")
@@ -113,8 +116,12 @@ class TranslatePlugin : ManticordPlugin {
     private fun translateMessage(context: PluginContextMenuContext) {
         val messageId = context.messageId ?: return
         val existing = translation(context)
-        val content = context.channelId?.let { StoreStream.getMessages().getMessage(it, messageId) }?.content
-        if (existing != null && existing.source == content) {
+        val message = context.channelId?.let { StoreStream.getMessages().getMessage(it, messageId) }
+        val snapshotText = message?.let { ForwardedMessageEntry.resolve(it).firstOrNull()?.message?.content }
+            ?.takeIf(String::isNotBlank)
+        val content = snapshotText ?: message?.content
+        val forwarded = snapshotText != null
+        if (existing != null && existing.source == content && existing.forwarded == forwarded) {
             existing.showingOriginal = false
             scope.ui.refreshMessages()
             return
@@ -123,7 +130,7 @@ class TranslatePlugin : ManticordPlugin {
             scope.dialogs.alert("Translate", "This message has no text to translate.")
             return
         }
-        Observable.fromCallable { translate(content, "auto", language()) }
+        Observable.fromCallable { translate(content, "auto", language(), forwarded) }
             .subscribeOn(Schedulers.io())
             .subscribe({ translation ->
                 synchronized(translations) { translations[messageId] = translation }
@@ -139,7 +146,7 @@ class TranslatePlugin : ManticordPlugin {
     private fun languageCode(choice: Any?) = (choice as String?)?.let { LANGUAGE_CHOICES[it] ?: it.ifBlank { null } }
 
     /** Google Translate's free endpoint, as the original plugin uses. Blocks; call off the main thread. */
-    private fun translate(text: String, from: String, to: String): Translation {
+    private fun translate(text: String, from: String, to: String, forwarded: Boolean = false): Translation {
         val query = "client=gtx&dt=t&sl=${encode(from)}&tl=${encode(to)}&q=${encode(text)}"
         val connection = URL("https://translate.googleapis.com/translate_a/single?$query").openConnection() as HttpURLConnection
         try {
@@ -156,7 +163,7 @@ class TranslatePlugin : ManticordPlugin {
             val translated = buildString {
                 for (i in 0 until sections.length()) append(sections.getJSONArray(i).optString(0))
             }
-            return Translation(text, translated, json.optString(2, from), to)
+            return Translation(text, translated, json.optString(2, from), to, forwarded)
         } finally {
             connection.disconnect()
         }
