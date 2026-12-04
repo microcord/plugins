@@ -63,14 +63,14 @@
         "Tyman",
         "mantikafasi"
       ],
-      "versionCode": 2,
-      "versionName": "1.1",
+      "versionCode": 3,
+      "versionName": "1.2",
       "pluginApiMinimum": 2,
       "signerSha256": "8a4700ed09b8bea5606a6bf87dfa409f5b963006a226b557e385857a21f31315",
       "sourceUrl": "https://github.com/microcord/plugins/tree/main/translate",
-      "apkUrl": "https://cdn.jsdelivr.net/gh/microcord/plugins@168487ac06a2feeba6e656272444e936bb58c87a/translate.apk",
-      "sha256": "818b43463c4bc74c603493902f42c2c658e9bfb482e3b34cab629af097f058a9",
-      "size": 660240
+      "apkUrl": "https://cdn.jsdelivr.net/gh/microcord/plugins@5002db6d640d49ff8b4d114cb5112eca27a414ad/translate.apk",
+      "sha256": "15614ecd88952b91e93c3deeaaea6e4b4e40c9fdad737142c4cce69c22e2bdcd",
+      "size": 660715
     }
   ]
 }
