@@ -23,8 +23,8 @@ android {
         applicationId = "dev.mantikafasi.manticord.translate"
         minSdk = 23
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     compileOptions {
@@ -36,4 +36,8 @@ android {
 dependencies {
     compileOnly(rootProject.extra["microcordSdk"]!!)
     compileOnly(libs.rxjava)
+    // Renders translations through the app's message parser, onto its drawee text views.
+    compileOnly(libs.androidx.appcompat)
+    compileOnly(libs.fresco.drawee.span)
+    compileOnly(libs.fresco)
 }
